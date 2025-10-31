@@ -38,17 +38,27 @@ class PaymentLinkService:
 
     async def pay(self, token: str, idem_key: str) -> Link:
         link = self._storage[token]
+
+        if link.status == Status.PAID:
+            raise ValueError("already paid")
+
         if link.status == Status.EXPIRED:
             raise ValueError("expired")
+        
         if link.status != Status.PAID:
             link.status = Status.PAID
+
             link._payments.add(idem_key)
         return link
 
     async def refund(self, token: str, idem_key: str) -> Link:
         link = self._storage[token]
+        if idem_key in link._refunds:
+            return link
+            
         if link.status != Status.PAID:
             raise ValueError("cannot refund")
+        
         link.status = Status.REFUNDED
         link._refunds.add(idem_key)
         return link
