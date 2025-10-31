@@ -15,3 +15,10 @@ A payment link can move through these states:
 CREATED ──► PAID ──► REFUNDED
 
 └────► EXPIRED (if TTL lapses before payment)
+
+## Run tests
+To run the tests.
+
+```bash
+uv install pytest
+```
